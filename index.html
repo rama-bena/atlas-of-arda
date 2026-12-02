@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illuin: The First Lamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a storyteller's lantern show — hushed, then bright
+   IDEA: a plate from the Atlas of Arda that comes alive while you tell the tale
+   PICTURE: the Years of the Lamps map in darkness; Aulë and Varda as small 2D figures; the lamp floods the north with light
+   COLOUR and TYPE: deep sea-slate night, vellum land, gold lamplight, crimson accent; Cinzel + Alegreya Sans
+   LAYOUT: title, large stage, narrator controls and scene chips, then the story text */
+:root{color-scheme:dark;--bg:#0f1c23;--bg2:#162a34;--ink:#ebe6da;--mute:#a9b5b9;--acc:#d8464f;--gold:#f3d77a;--line:#2b4552}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(28px,4.6vw,46px)}
+h2{font-size:22px;margin-bottom:.4em}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 40px}
+header p{margin:.35em 0 16px;color:var(--mute)}
+header .ev{color:var(--acc);font-weight:500;font-size:15px;margin-bottom:4px}
+.stage{position:relative;aspect-ratio:10/7;background:#081015;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font-family:"Alegreya Sans",sans-serif}
+.rg{font-family:Cinzel,serif;font-size:20px;letter-spacing:3px;fill:#6b5a3c;opacity:.85}
+.sea{font-family:Cinzel,serif;font-size:18px;letter-spacing:4px;fill:#bcd3dc;opacity:.75}
+.pl{font-size:13px;fill:#2e2618;paint-order:stroke;stroke:#ece2c6;stroke-width:3.5px;text-anchor:middle}
+.nm{font-size:12px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0b1419;stroke-width:3px;text-anchor:middle}
+.lbl{font-family:Cinzel,serif;font-size:15px;font-weight:700;fill:#5a3a10;paint-order:stroke;stroke:#fff4cc;stroke-width:4px}
+.tw{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:28px 18px 14px;background:linear-gradient(transparent,rgba(5,10,14,.85));font-size:clamp(15px,2.3vw,22px);line-height:1.35;text-align:center;transition:opacity .5s;pointer-events:none}
+.cap.off{opacity:0}
+.title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(8,16,21,.7),transparent)}
+.title b{display:block;font-family:Cinzel,serif;font-size:clamp(24px,5vw,48px);color:#fff7d6;text-shadow:0 2px 14px #000}
+.title span{color:#f1e6c8;font-size:clamp(14px,2.2vw,19px);text-shadow:0 1px 6px #000}
+.title i{display:block;margin-top:14px;color:#cfd8da;font-size:clamp(13px,1.8vw,16px)}
+.big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);background:rgba(10,20,26,.75);color:var(--gold);cursor:pointer;display:grid;place-items:center}
+.big[hidden]{display:none}
+.big svg{width:34px;height:34px;margin-left:4px}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:12px}
+.ctl button,.opts button,.opts select{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer;display:grid;place-items:center}
+.ctl button svg{width:20px;height:20px}
+#pp{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+#tm{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px;font-size:15px;color:var(--mute)}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--acc)}
+.opts select{padding:0 10px;font-size:16px}
+.opts button{padding:0 14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.chips button{flex:none;min-height:44px;padding:6px 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer;text-align:left}
+.chips button small{display:block;color:var(--mute);font-size:13px;line-height:1.1}
+.chips button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.chips button[aria-current=true] small{color:#455}
+.story{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:700px){.story{grid-template-columns:minmax(0,1fr)}}
+.story p{margin:0 0 .8em;color:#d4d6d0;max-width:62ch}
+.story ol{margin:0;padding-left:1.3em;color:#d4d6d0}
+.story li{margin-bottom:.45em}
+.story li b{color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="ev">Atlas of Arda · Years of the Lamps · Event 1</div>
+<h1>The Lamps are raised: Illuin</h1>
+<p>A silent picture-show to play behind your telling. It pauses after each scene so you can speak; press play to go on.</p>
+</header>
+
+<div class="stage" id="stage">
+<svg id="map" viewBox="0 0 1000 700" role="img" aria-label="Animated map: Aulë forges the lamp Illuin in the north, Varda fills it with light, and the north is lit"></svg>
+<div class="title" id="title"><b>Illuin</b><span>The northern Lamp · Years of the Lamps, YL 1</span><i>Next in the atlas: Ormal, the southern Lamp</i></div>
+<div class="cap" id="cap"></div>
+<button class="big" id="big" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg></button>
+</div>
+
+<div class="ctl">
+<button id="rs" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+<button id="pv" aria-label="Previous scene"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2.5v14H5zM20 5v14L9 12z"/></svg></button>
+<button id="pp" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="ppi" d="M7 4l13 8-13 8z"/></svg></button>
+<button id="nx" aria-label="Next scene"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 5H19v14h-2.5zM4 5v14l11-7z"/></svg></button>
+<input type="range" id="sc" min="0" max="52" step="0.01" value="0" aria-label="Timeline">
+<span id="tm">0:00</span>
+</div>
+<div class="opts">
+<label><input type="checkbox" id="se" checked>Pause after each scene</label>
+<label><input type="checkbox" id="cc" checked>Captions</label>
+<select id="sp" aria-label="Speed"><option value="0.5">0.5× speed</option><option value="0.75">0.75× speed</option><option value="1" selected>1× speed</option></select>
+<button id="fs">Full screen</button>
+</div>
+<div class="chips" id="chips"></div>
+
+<section class="story">
+<div>
+<h2>The story</h2>
+<p>In the first days, Arda had no sun or moon. To light the world, Aulë the Smith forged two vast lamps, and Varda filled them with light. Illuin, the northern lamp, was set on a great pillar of stone and lit the whole of the north.</p>
+<p>With Ormal in the south, the world had unbroken day: the Spring of Arda, when plants and beasts first began to grow.</p>
+</div>
+<div>
+<h2>Scenes</h2>
+<ol id="sl"></ol>
+</div>
+</section>
+<p class="note">Map from the Years of the Lamps plate of the Atlas of Arda; figures and positions are illustrative, not canon. No sound.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ez=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+const seg=(t,a,b)=>ez(cl((t-a)/(b-a)));
+const L=(a,b,k)=>a+(b-a)*k;
+const f=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+const sm=(p,c)=>{const n=p.length,g=i=>c?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];let d='M'+f(p[0]);for(let i=0;i<(c?n:n-1);i++){const a=g(i-1),b=g(i),q=g(i+1),e=g(i+2);d+='C'+f([b[0]+(q[0]-a[0])/6,b[1]+(q[1]-a[1])/6])+' '+f([q[0]-(e[0]-b[0])/6,q[1]-(e[1]-b[1])/6])+' '+f(q)}return d+(c?'Z':'')};
+const ridge=(p,s=9)=>{let d='';const pk=(x,y)=>{d+=`M${(x-s).toFixed(1)} ${(y+s*.5).toFixed(1)}L${x.toFixed(1)} ${(y-s).toFixed(1)}L${(x+s).toFixed(1)} ${(y+s*.5).toFixed(1)}`};for(let i=0;i<p.length-1;i++){const[a,b]=p[i],[c,e]=p[i+1],n=Math.max(1,Math.round(Math.hypot(c-a,e-b)/(s*1.3)));for(let k=0;k<n;k++){const u=k/n;pk(a+(c-a)*u,b+(e-b)*u+(k%2?3:0))}}pk(...p[p.length-1]);return d};
+
+const SC=[
+{n:'Darkness',a:0,b:7,c:'Before the Lamps, Arda lies in deep dusk, lit only by faint stars.'},
+{n:'Aulë sets out',a:7,b:16,c:'Aulë the Smith leaves Almaren and walks into the north to make a light for the world.'},
+{n:'The forging',a:16,b:27,c:'He forges a vast lamp and raises it high on a pillar of stone.'},
+{n:'Varda’s light',a:27,b:36,c:'Varda, Lady of the Stars, comes and fills the lamp with light.'},
+{n:'Illuin blazes',a:36,b:47,c:'Illuin blazes. The north is lit, and the Spring of Arda begins.'},
+{n:'Title',a:47,b:52,c:''}];
+const T=52,BASE=[500,178],PH=72,LAMP=[500,100],V0=[0,0,1000,700],V1=[270,44,460,322];
+
+const land=[[140,350],[180,200],[300,90],[500,60],[700,90],[830,200],[870,350],[820,500],[700,610],[500,640],[300,610],[170,500]];
+const lake=[[440,320],[560,315],[585,360],[540,395],[450,392],[418,355]];
+const isle=[[482,345],[515,340],[522,362],[490,370]];
+const forest=[[260,240],[360,220],[380,290],[300,310]];
+const rivers=[[[500,178],[495,250],[470,320]],[[500,535],[505,460],[520,392]]];
+
+let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+const SP=[];
+for(let k=0;k<600&&SP.length<120;k++){const x=150+rnd()*700,y=72+rnd()*300;if(((x-500)/360)**2+((y-350)/288)**2>.9)continue;if(Math.hypot(x-500,(y-355)*1.45)<110)continue;if(Math.abs(x-500)<26&&y<210)continue;SP.push({x,y,d:Math.hypot(x-LAMP[0],y-LAMP[1]),k:rnd()})}
+const FL=['#e9a3c0','#f2d36b','#ffffff','#b9a3e9'];
+const STARS=Array.from({length:70},()=>[rnd()*1000,rnd()*700,.6+rnd()*1.2,rnd()]);
+
+const land_=d=>`<path d="${d}" fill="none" stroke="#bcd3dc" stroke-width="12" opacity=".18"/><path d="${d}" fill="url(#landG)" stroke="#5a4a2e" stroke-width="1.6"/>`;
+let h=`<defs>
+<pattern id="trees" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="16" height="14" fill="#a7b884"/><path d="M4 11 L8 3 L12 11Z" fill="#6f8a4e"/></pattern>
+<pattern id="waves" width="60" height="24" patternUnits="userSpaceOnUse"><path d="M4 14 q6 -6 12 0 t12 0" fill="none" stroke="#4d7a8f" stroke-width="1.2" opacity=".55"/></pattern>
+<linearGradient id="landG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6cc"/><stop offset="1" stop-color="#e2d4ad"/></linearGradient>
+<linearGradient id="stone" x1="0" x2="1"><stop offset="0" stop-color="#8d8577"/><stop offset=".45" stop-color="#cfc6b3"/><stop offset="1" stop-color="#6d6659"/></linearGradient>
+<radialGradient id="hole"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff3b8" stop-opacity=".75"/><stop offset=".5" stop-color="#ffe89a" stop-opacity=".25"/><stop offset="1" stop-color="#ffe89a" stop-opacity="0"/></radialGradient>
+<radialGradient id="core"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
+<radialGradient id="vg"><stop offset="0" stop-color="#dfe9ff" stop-opacity=".7"/><stop offset="1" stop-color="#dfe9ff" stop-opacity="0"/></radialGradient>
+<mask id="m" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1300"><rect x="-300" y="-300" width="1600" height="1300" fill="#fff"/><circle id="hF" cx="487" cy="176" r="0" fill="url(#hole)"/><circle id="hV" r="0" fill="url(#hole)"/><circle id="hL" cx="${LAMP[0]}" cy="${LAMP[1]}" r="0" fill="url(#hole)"/></mask>
+</defs>
+<rect x="-300" y="-300" width="1600" height="1300" fill="#2f5d73"/><rect x="-300" y="-300" width="1600" height="1300" fill="url(#waves)"/>
+${land_(sm(land,true))}
+<path d="${sm(lake,true)}" fill="#3d6d83" stroke="#5a4a2e" stroke-width="1.2"/>${land_(sm(isle,true))}
+${rivers.map(p=>`<path d="${sm(p,false)}" fill="none" stroke="#3d6d83" stroke-width="2.2" stroke-linecap="round"/>`).join('')}
+<path id="fo" d="${sm(forest,true)}" fill="url(#trees)" stroke="#5f7a40" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+<path d="${ridge([[390,112],[470,92],[560,88],[650,108]])}" fill="#cdb78a" stroke="#5a4a2e" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="rg" x="500" y="480" text-anchor="middle">THE GREAT LANDS</text>
+<text class="sea" x="500" y="32" text-anchor="middle">EKKAIA, THE OUTER SEA</text><text class="sea" x="110" y="640" text-anchor="middle">EKKAIA</text>
+<text class="pl" x="502" y="390">Almaren</text>
+<circle id="gl" cx="${LAMP[0]}" cy="${LAMP[1]}" r="0" fill="url(#glow)"/>
+<g id="sp">${SP.map((p,i)=>`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g id="s${i}" transform="scale(0)">${p.k<.45?'<path d="M0 -10L5.5 0L-5.5 0Z" fill="#5f7d3e"/><rect x="-.9" y="0" width="1.8" height="3" fill="#5a4a2e"/>':`<path d="M-3 1 Q-2 -3 0 -5 M3 1 Q2 -3 0 -5" stroke="#6f8a4e" stroke-width="1" fill="none"/><circle cy="-5" r="2.2" fill="${FL[Math.floor(p.k*9)%4]}"/>`}</g></g>`).join('')}</g>
+<g id="rays" opacity="0">${Array.from({length:14},(_,i)=>`<path d="M0 -26 L3 -150 L-3 -150Z" fill="#fff3b8" opacity=".35" transform="rotate(${i*360/14})"/>`).join('')}</g>
+<g id="anv" opacity="0"><ellipse cx="489" cy="179" rx="11" ry="3" fill="#000" opacity=".3"/><path d="M482 178 L484 172 L480 170 L478 166 L500 166 L497 170 L493 172 L495 178Z" fill="#3d3d42" stroke="#1d1d22"/></g>
+<g id="pil"><ellipse cx="500" cy="179" rx="13" ry="3.5" fill="#000" opacity=".3"/><rect id="col" x="494" y="${BASE[1]}" width="12" height="0" fill="url(#stone)" stroke="#4a4438" stroke-width="1"/><rect id="plin" x="490" y="${BASE[1]-5}" width="20" height="5" fill="#9a917f" stroke="#4a4438" opacity="0"/></g>
+<g id="bowl" opacity="0"><path d="M484 0 Q500 14 516 0Z" fill="#b8892f" stroke="#5a3a10" stroke-width="1.3"/><rect x="482" y="-2" width="36" height="3" rx="1.5" fill="#d9ab4a" stroke="#5a3a10"/></g>
+<g id="spk"></g><g id="str"></g>
+<g id="au" opacity="0"><g id="aui"><ellipse rx="10" ry="3" fill="#000" opacity=".3"/><path d="M-9 0 L-6 -22 L6 -22 L9 0Z" fill="#8a5a34" stroke="#3a2614"/><rect x="-7" y="-31" width="14" height="11" rx="3" fill="#6d4425" stroke="#3a2614"/><rect x="-7.5" y="-23" width="15" height="2.5" fill="#3a2614"/><circle cy="-36" r="5.5" fill="#e3b98f" stroke="#3a2614" stroke-width=".8"/><path d="M-4.5 -34 Q0 -23 4.5 -34Z" fill="#8a6a4a"/><g id="arm"><rect x="0" y="-1.6" width="12" height="3.2" rx="1.6" fill="#6d4425"/><rect x="11" y="-1" width="9" height="2" fill="#5a4020"/><rect x="18" y="-4.5" width="5" height="9" rx="1" fill="#55565c" stroke="#222"/></g></g><text class="nm" y="16">Aulë</text></g>
+<g id="va" opacity="0"><g id="vai"><circle cy="-22" r="30" fill="url(#vg)"/><path d="M-6 -30 Q-10 -18 -8 -8 L-3 -26Z" fill="#2a2440"/><path d="M-8 0 Q-6 -20 -4 -30 L4 -30 Q6 -20 8 0Z" fill="#eef2fb" stroke="#7d88a8"/><circle cy="-35" r="5" fill="#f1d6c0" stroke="#5a4c66" stroke-width=".8"/><path d="M-5 -37 Q0 -43 5 -37" fill="none" stroke="#2a2440" stroke-width="2.5"/><g fill="#fff6c8"><circle cx="-4" cy="-41" r="1.3"/><circle cy="-43" r="1.6"/><circle cx="4" cy="-41" r="1.3"/></g><g id="vaL"><rect x="0" y="-1.3" width="12" height="2.6" rx="1.3" fill="#e2e8f6" stroke="#7d88a8" stroke-width=".6"/></g><g id="vaR"><rect x="0" y="-1.3" width="12" height="2.6" rx="1.3" fill="#e2e8f6" stroke="#7d88a8" stroke-width=".6"/></g></g><text class="nm" y="16">Varda</text></g>
+<g mask="url(#m)" id="dk"><rect x="-300" y="-300" width="1600" height="1300" fill="#03070b" opacity=".8"/>${STARS.map(s=>`<circle cx="${s[0].toFixed(0)}" cy="${s[1].toFixed(0)}" r="${s[2].toFixed(1)}" fill="#fff" class="${s[3]<.5?'tw':''}" style="animation-delay:${(s[3]*2.4).toFixed(2)}s" opacity=".8"/>`).join('')}</g>
+<circle id="co" cx="${LAMP[0]}" cy="${LAMP[1]}" r="0" fill="url(#core)"/>
+<text id="lb" class="lbl" x="${LAMP[0]+24}" y="${LAMP[1]-8}" opacity="0">Illuin</text>`;
+const svg=$('map');svg.innerHTML=h;
+const E=id=>$(id),set=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])};
+const sEls=SP.map((_,i)=>$('s'+i));
+
+$('chips').innerHTML=SC.map((s,i)=>`<button data-i="${i}">${i+1}. ${s.n}<small>${Math.floor(s.a/60)}:${String(Math.floor(s.a%60)).padStart(2,'0')}</small></button>`).join('');
+$('sl').innerHTML=SC.slice(0,-1).map(s=>`<li><b>${s.n}.</b> ${s.c}</li>`).join('')+'<li><b>Title.</b> Illuin, the northern Lamp.</li>';
+const chips=[...$('chips').querySelectorAll('button')];
+
+let t=0,play=false,last=performance.now(),ci=-1;
+const idx=x=>{const i=SC.findIndex(s=>x<s.b);return i<0?SC.length-1:i};
+
+function render(){
+ const k1=seg(t,5,9),k2=seg(t,38,45);
+ svg.setAttribute('viewBox',V0.map((v,i)=>L(L(v,V1[i],k1),v,k2).toFixed(2)).join(' '));
+ // Aulë
+ const w=seg(t,8,15),mv=t>8&&t<15,ax=L(500,466,w),ay=L(352,180,w)+(mv?-Math.abs(Math.sin(t*9))*2.5:0);
+ set(E('au'),{opacity:cl((t-6)/1.5),transform:`translate(${ax.toFixed(1)} ${ay.toFixed(1)})`});
+ E('aui').setAttribute('transform',`scale(${t<15?-1.25:1.25} 1.25)`);
+ let ang=75,st=0;
+ if(t>16.5&&t<22.5){st=Math.abs(Math.sin((t-16.5)*Math.PI*1.3));ang=L(18,-105,st)}
+ else if(t>=22.5&&t<27)ang=L(18,-40,seg(t,22.5,23.5));
+ E('arm').setAttribute('transform',`translate(5 -27) rotate(${ang.toFixed(1)})`);
+ E('anv').setAttribute('opacity',seg(t,15.3,16.3)*(1-seg(40,43)));
+ // sparks
+ let sp='';
+ if(t>16.5&&t<22.5)for(let i=0;i<14;i++){const p=(t*1.6+i/14)%1,a=-Math.PI/2+(i/13-.5)*2.4,r=4+p*24;sp+=`<circle cx="${(489+Math.cos(a)*r).toFixed(1)}" cy="${(165+Math.sin(a)*r+p*p*16).toFixed(1)}" r="${(1.6*(1-p)+.4).toFixed(2)}" fill="#ffcf6b" opacity="${(1-p).toFixed(2)}"/>`}
+ E('spk').innerHTML=sp;
+ // pillar + bowl
+ const ph=PH*seg(t,20,25),top=BASE[1]-ph;
+ set(E('col'),{y:top.toFixed(1),height:ph.toFixed(1)});
+ E('plin').setAttribute('opacity',cl((t-20)*3));
+ set(E('bowl'),{opacity:seg(t,24.5,26),transform:`translate(0 ${(top-1).toFixed(1)})`});
+ // Varda
+ const vw=seg(t,27,31),vx=L(618,542,vw),vy=L(150,180,vw)+Math.sin(t*2)*1.5;
+ set(E('va'),{opacity:cl((t-26.5)/1.5),transform:`translate(${vx.toFixed(1)} ${vy.toFixed(1)})`});
+ E('vai').setAttribute('transform','scale(1.25)');
+ const ra=L(70,-150,seg(t,30,31.5)),rb=L(110,-120,seg(t,30,31.5));
+ E('vaL').setAttribute('transform',`translate(-4 -28) rotate(${ra.toFixed(1)})`);
+ E('vaR').setAttribute('transform',`translate(4 -28) rotate(${rb.toFixed(1)})`);
+ // stream of light
+ let s2='';const so=seg(t,31,31.6)*(1-seg(35,35.8));
+ if(so>0){const hx=vx-14,hy=vy-52,ex=LAMP[0],ey=LAMP[1]+2,cx=520,cy=40;for(let i=0;i<18;i++){const p=(t*.9+i/18)%1,q=1-p,x=q*q*hx+2*q*p*cx+p*p*ex,y=q*q*hy+2*q*p*cy+p*p*ey;s2+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.2+2*Math.sin(p*Math.PI)).toFixed(2)}" fill="#fffbe6" opacity="${(so*Math.sin(p*Math.PI)).toFixed(2)}"/>`}}
+ E('str').innerHTML=s2;
+ // light
+ const R=t<36?34*seg(t,31,36):34+500*seg(t,36,46);
+ E('hL').setAttribute('r',R.toFixed(1));
+ E('gl').setAttribute('r',(R*.95).toFixed(1));
+ const cr=13*seg(t,31,36)+30*seg(t,36,36.8)*(1-.6*seg(t,36.8,39));
+ E('co').setAttribute('r',cr.toFixed(1));
+ const fr=38*seg(t,16,17)*(1-seg(t,26,28));
+ E('hF').setAttribute('r',fr>0?(fr+Math.sin(t*23)*2).toFixed(1):0);
+ set(E('hV'),{cx:vx.toFixed(1),cy:(vy-28).toFixed(1),r:(55*cl((t-26.5)/1.5)).toFixed(1)});
+ set(E('rays'),{opacity:(seg(t,36,37.5)*(1-.6*seg(t,44,47))).toFixed(2),transform:`translate(${LAMP[0]} ${LAMP[1]}) rotate(${(t*6).toFixed(1)}) scale(${(1+seg(t,36,44)*1.6).toFixed(2)})`});
+ E('lb').setAttribute('opacity',seg(t,37,39)*(1-seg(t,40,43)));
+ for(let i=0;i<SP.length;i++)sEls[i].setAttribute('transform',`scale(${(cl((R*.85-SP[i].d)/30)*1.3).toFixed(2)})`);
+ E('fo').setAttribute('opacity',cl((R-300)/120));
+ // overlays
+ const i=idx(t),cap=$('cap');
+ if(i!==ci){ci=i;cap.textContent=SC[i].c;chips.forEach((c,j)=>c.setAttribute('aria-current',j===i))}
+ cap.classList.toggle('off',!$('cc').checked||!SC[i].c||t>46.6);
+ $('title').style.opacity=seg(t,46.6,48).toFixed(2);
+ $('sc').value=t;
+ $('tm').textContent=`0:${String(Math.floor(t)).padStart(2,'0')} / 0:${T}`;
+}
+function setPlay(v){
+ if(v){if(t>=T-.01)t=0;const i=idx(t);if(i<SC.length-1&&t>SC[i].b-.01)t=SC[i].b+.0001}
+ play=v;$('big').hidden=v||t>.01;
+ $('ppi').setAttribute('d',v?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z');
+ $('pp').setAttribute('aria-label',v?'Pause':'Play');
+ $('big').setAttribute('aria-label',t>=T-.01?'Replay':'Play');
+}
+function go(i){i=cl(i,0,SC.length-1);t=SC[i].a+.0001;render();setPlay(true)}
+function tick(){
+ const now=performance.now();let dt=(now-last)/1000;last=now;
+ if(!(dt>0))dt=0;dt=Math.min(.1,dt);
+ if(!isFinite(t))t=0;
+ if(play){const p=t;t+=dt*(+$('sp').value||1);
+  if($('se').checked)for(const s of SC.slice(0,-1))if(p<s.b&&t>=s.b){t=s.b-.001;setPlay(false);break}
+  if(t>=T){t=T;setPlay(false)}
+  render()}
+ requestAnimationFrame(tick);
+}
+$('pp').onclick=()=>setPlay(!play);
+$('big').onclick=()=>setPlay(true);
+$('rs').onclick=()=>{t=0;render();setPlay(true)};
+$('nx').onclick=()=>go(idx(t)+1);
+$('pv').onclick=()=>{const i=idx(t);go(t-SC[i].a>1.2?i:i-1)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('sc').oninput=e=>{const v=+e.target.value;t=isFinite(v)?v:0;setPlay(false);render()};
+$('cc').onchange=render;
+const st=$('stage');
+if(!document.fullscreenEnabled)$('fs').hidden=true;
+$('fs').onclick=()=>{try{const r=document.fullscreenElement?document.exitFullscreen():st.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.key===' '){e.preventDefault();setPlay(!play)}if(e.key==='ArrowRight')$('nx').click();if(e.key==='ArrowLeft')$('pv').click()});
+last=performance.now();render();setPlay(false);requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
